@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+    display: flex;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+}
+.sidebar {
+    width: 220px;
+    background: #2c3e50;
+    color: white;
+    padding: 20px;
+    min-height: 100vh;
+    position: fixed;
+}
+.sidebar h2 { margin-bottom: 20px; font-size: 1.4rem; }
+.sidebar a { color: white; text-decoration: none; display: block; padding: 10px 5px; margin-bottom: 5px; border-radius: 5px; transition: background 0.2s; }
+.sidebar a:hover { background: #34495e; }
+.main { margin-left: 240px; padding: 20px; width: calc(100% - 240px); }
+.card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+th { background: #3498db; color: white; }
+tr:nth-child(even) { background: #f2f2f2; }
+.card h3 { margin-top: 0; margin-bottom: 15px; font-size: 1.2rem; color: #34495e; }
+#partyChart { margin-top: 15px; max-height: 300px; }
+@media(max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; position: relative; } .main { margin-left: 0; width: 100%; } }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Admin Panel</h2>
+    <a href="#manage-voters">Manage Voters</a>
+    <a href="#party-votes">Party Votes</a>
+    <a href="#nota-votes">NOTA</a>
+    <a href="#election-alerts">Election Alerts</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</div>
+
+<div class="main">
+
+    <!-- Manage Voters -->
+    <div class="card" id="manage-voters">
+        <h3>Manage Voter Information</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Constituency</th>
+                    <th>Polling Station</th>
+                    <th>Status</th>
+                    <th>Party</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for username, details in users.items() %}
+                <tr>
+                    <td>{{ username }}</td>
+                    <td>{{ details.constituency }}</td>
+                    <td>{{ details.polling_station }}</td>
+                    <td>{{ details.registration_status }}</td>
+                    <td>{{ details.party_heading }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Party Votes -->
+    <div class="card" id="party-votes">
+        <h3>Votes by Party</h3>
+        <canvas id="partyChart"></canvas>
+    </div>
+
+    <!-- NOTA -->
+    <div class="card" id="nota-votes">
+        <h3>NOTA Votes</h3>
+        <p>Total NOTA votes: 0</p>
+    </div>
+
+    <!-- Election Alerts -->
+    <div class="card" id="election-alerts">
+        <h3>Election Alerts</h3>
+        <p>Next election: 15th March 2026</p>
+        <p>Deadline to register: 28th Feb 2026</p>
+    </div>
+
+</div>
+
+<script type="text/javascript">
+// Party votes chart
+const ctx = document.getElementById('partyChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ party_counts.keys()|list|tojson }},
+        datasets: [{
+            label: 'Votes',
+            data: {{ party_counts.values()|list|tojson }},
+            backgroundColor: ['#3498db','#e74c3c','#2ecc71','#f1c40f']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero:true } }
+    }
+});
+</script>
+
+</body>
+</html>

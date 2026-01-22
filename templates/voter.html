@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voter Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="navbar">
+    <h2>Voter Dashboard</h2>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</div>
+
+<div class="container">
+
+    <!-- Flash / Notification -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="alert alert-success">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="grid">
+
+        <!-- User Info -->
+        <div class="card">
+            <h3>Welcome, {{ user }}</h3>
+            <p><strong>Constituency:</strong> {{ constituency }}</p>
+            <p><strong>Polling Station:</strong> {{ polling_station }}</p>
+            <p><strong>Status:</strong> {{ registration_status }}</p>
+        </div>
+
+        <!-- Participation Trends -->
+        <div class="card chart-container">
+            <h3>Participation Trends (Time Series)</h3>
+            <canvas id="participationChart"></canvas>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="card">
+            <h3>Personalized Recommendations</h3>
+            <ul>
+                {% for rec in recommendations %}
+                    <li>{{ rec }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Heatmap -->
+        <div class="card chart-container">
+            <h3>Constituency Participation Heatmap</h3>
+            <canvas id="heatmapChart"></canvas>
+        </div>
+
+    </div>
+</div>
+
+<script type="text/javascript">
+/* Participation Line Chart */
+const ctx = document.getElementById('participationChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: ['2019','2020','2021','2022','2023'],
+        datasets: [{
+            label: 'Voter Participation %',
+            data: [70, 73, 76, 80, 85],
+            borderColor: '#3498db',
+            backgroundColor: 'rgba(52,152,219,0.2)',
+            tension: 0.3,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: true } },
+        scales: { y: { beginAtZero:true, max:100 } }
+    }
+});
+
+/* Heatmap Bar Chart */
+const constituencyLabels = {{ constituency_data.keys()|list|tojson }};
+const participationValues = {{ constituency_data.values()|list|tojson }};
+const colors = ['#3498db','#e74c3c','#2ecc71','#f1c40f'];
+
+// Repeat colors if needed
+while(colors.length < constituencyLabels.length) {
+    colors.push(...colors);
+}
+colors.length = constituencyLabels.length;
+
+const heatCtx = document.getElementById('heatmapChart').getContext('2d');
+new Chart(heatCtx, {
+    type: 'bar',
+    data: {
+        labels: constituencyLabels,
+        datasets: [{
+            label: 'Participation %',
+            data: participationValues,
+            backgroundColor: colors
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero:true, max:100 } }
+    }
+});
+</script>
+
+</body>
+</html>

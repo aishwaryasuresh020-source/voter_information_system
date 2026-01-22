@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Home</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="split-container">
+    <!-- Voter Side -->
+    <div class="split">
+        <div class="centered-card">
+            <h1>Voter Login</h1>
+            <p>Access your voter dashboard and personalized recommendations.</p>
+            <a href="{{ url_for('login', role='voter') }}" class="button">Voter Login</a>
+        </div>
+    </div>
+
+    <!-- Admin Side -->
+    <div class="split">
+        <div class="centered-card">
+            <h1>Admin Login</h1>
+            <p>Manage voter information and monitor trends securely.</p>
+            <a href="{{ url_for('login', role='admin') }}" class="button">Admin Login</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
